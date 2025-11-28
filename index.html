@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog Walk Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #c7d2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #1e293b;
+            font-size: 18px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title h1 {
+            font-size: 28px;
+            color: #1e293b;
+        }
+
+        .dog-icon {
+            font-size: 32px;
+        }
+
+        .reset-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #dc2626;
+        }
+
+        .next-turn {
+            background: linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%);
+            border: 2px solid #818cf8;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .next-turn p {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e1b4b;
+        }
+
+        .next-turn span {
+            color: #4f46e5;
+        }
+
+        .walkers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .walker-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .walker-card.next {
+            background: linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%);
+            border-color: #818cf8;
+        }
+
+        .walker-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            cursor: pointer;
+            color: #1e293b;
+        }
+
+        .walker-name:hover {
+            color: #4f46e5;
+        }
+
+        .walker-name input {
+            width: 100%;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 4px 8px;
+            border: 2px solid #4f46e5;
+            border-radius: 4px;
+        }
+
+        .walker-count {
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: #1e293b;
+        }
+
+        .walker-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-minus {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-minus:hover:not(:disabled) {
+            background: #dc2626;
+        }
+
+        .btn-plus {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-plus:hover:not(:disabled) {
+            background: #16a34a;
+        }
+
+        .time-input-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .time-input-box input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .time-input-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-confirm {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background: #4338ca;
+        }
+
+        .btn-cancel {
+            background: #cbd5e1;
+            color: #475569;
+        }
+
+        .btn-cancel:hover {
+            background: #94a3b8;
+        }
+
+        .walks-history {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+
+        .walks-history h3 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: #1e293b;
+        }
+
+        .walks-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .walk-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .walk-name {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .walk-time {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .sync-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #22c55e;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 12px;
+        }
+
+        .sync-indicator.syncing {
+            background: #f59e0b;
+        }
+
+        @media (max-width: 768px) {
+            .title h1 {
+                font-size: 22px;
+            }
+            
+            .walkers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="app">
+            <div class="loading">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - You'll need to set this up once
+        const CONFIG = {
+            binId: '6929f42bae596e708f77083a', // Replace this after setup
+            apiKey: '$2a$10$cjd6k.J5.2aimNBAXSRisebaf.0PN6ktbhSnApEqrpWRXTgKDJm4e' // Free tier key
+        };
+
+        const API_URL = `https://api.jsonbin.io/v3/b/${CONFIG.binId}`;
+
+        let state = {
+            walkers: [
+                { id: 1, name: 'Stijn', count: 0 },
+                { id: 2, name: 'Wout', count: 0 },
+                { id: 3, name: 'Daan', count: 0 }
+            ],
+            walks: [],
+            editingName: null,
+            tempName: '',
+            showTimeInput: null,
+            customTime: '',
+            syncing: false
+        };
+
+        async function loadData() {
+            try {
+                const response = await fetch(API_URL + '/latest', {
+                    headers: {
+                        'X-Master-Key': CONFIG.apiKey
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    state.walkers = data.record.walkers || state.walkers;
+                    state.walks = data.record.walks || state.walks;
+                }
+            } catch (error) {
+                console.log('No existing data or error loading:', error);
+            }
+            render();
+        }
+
+        async function saveData() {
+            state.syncing = true;
+            render();
+            
+            try {
+                await fetch(API_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': CONFIG.apiKey
+                    },
+                    body: JSON.stringify({
+                        walkers: state.walkers,
+                        walks: state.walks
+                    })
+                });
+            } catch (error) {
+                console.error('Error saving:', error);
+                alert('Failed to save. Please check your internet connection.');
+            }
+            
+            state.syncing = false;
+            render();
+        }
+
+        function addWalk(walkerId, customTimestamp = null) {
+            const timestamp = customTimestamp || new Date().toISOString();
+            const walker = state.walkers.find(w => w.id === walkerId);
+            
+            state.walkers = state.walkers.map(w => 
+                w.id === walkerId ? { ...w, count: w.count + 1 } : w
+            );
+            state.walks.push({ walkerId, walkerName: walker.name, timestamp });
+            state.showTimeInput = null;
+            state.customTime = '';
+            
+            saveData();
+        }
+
+        function removeWalk(walkerId) {
+            const walkerWalks = state.walks.filter(w => w.walkerId === walkerId);
+            if (walkerWalks.length === 0) return;
+            
+            const lastWalk = walkerWalks[walkerWalks.length - 1];
+            state.walkers = state.walkers.map(w => 
+                w.id === walkerId ? { ...w, count: Math.max(0, w.count - 1) } : w
+            );
+            state.walks = state.walks.filter(w => w !== lastWalk);
+            
+            saveData();
+        }
+
+        function resetWeek() {
+            if (!confirm('Reset the week? This will carry over differences to next week.')) return;
+            
+            const minCount = Math.min(...state.walkers.map(w => w.count));
+            state.walkers = state.walkers.map(w => ({
+                ...w,
+                count: w.count - minCount
+            }));
+            state.walks = [];
+            
+            saveData();
+        }
+
+        function getNextWalker() {
+            const minCount = Math.min(...state.walkers.map(w => w.count));
+            const walkersWithMinCount = state.walkers.filter(w => w.count === minCount);
+            
+            if (walkersWithMinCount.length === state.walkers.length || state.walks.length === 0) {
+                return walkersWithMinCount[0];
+            }
+            
+            if (walkersWithMinCount.length === 1) {
+                return walkersWithMinCount[0];
+            }
+            
+            const walkerLastWalk = walkersWithMinCount.map(walker => {
+                const walkerWalks = state.walks.filter(w => w.walkerId === walker.id);
+                return {
+                    walker,
+                    lastWalk: walkerWalks.length > 0 
+                        ? new Date(walkerWalks[walkerWalks.length - 1].timestamp)
+                        : new Date(0)
+                };
+            });
+            
+            walkerLastWalk.sort((a, b) => a.lastWalk - b.lastWalk);
+            return walkerLastWalk[0].walker;
+        }
+
+        function updateName(walkerId, newName) {
+            if (!newName.trim()) return;
+            
+            state.walkers = state.walkers.map(w => 
+                w.id === walkerId ? { ...w, name: newName } : w
+            );
+            state.editingName = null;
+            
+            saveData();
+        }
+
+        function handleCustomTimeSubmit(walkerId) {
+            if (!state.customTime) {
+                addWalk(walkerId);
+                return;
+            }
+            
+            const timestamp = new Date(state.customTime).toISOString();
+            addWalk(walkerId, timestamp);
+        }
+
+        function formatTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            
+            if (diffMins < 1) return 'just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
+            
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function render() {
+            const nextWalker = getNextWalker();
+            const app = document.getElementById('app');
+            
+            app.innerHTML = `
+                <div class="header">
+                    <div class="header-top">
+                        <div class="title">
+                            <span class="dog-icon">🐕</span>
+                            <h1>
+                                Dog Walk Tracker
+                                <span class="sync-indicator ${state.syncing ? 'syncing' : ''}">
+                                    ${state.syncing ? 'Syncing...' : 'Synced'}
+                                </span>
+                            </h1>
+                        </div>
+                        <button class="reset-btn" onclick="resetWeek()">🔄 Reset Week</button>
+                    </div>
+                    <div class="next-turn">
+                        <p>Next turn: <span>${nextWalker.name}</span></p>
+                    </div>
+                </div>
+
+                <div class="walkers-grid">
+                    ${state.walkers.map(walker => `
+                        <div class="walker-card ${walker.id === nextWalker.id ? 'next' : ''}">
+                            ${state.editingName === walker.id ? `
+                                <div class="walker-name">
+                                    <input 
+                                        type="text" 
+                                        value="${state.tempName}" 
+                                        onchange="updateName(${walker.id}, this.value)"
+                                        onblur="updateName(${walker.id}, this.value)"
+                                        onkeypress="if(event.key==='Enter') updateName(${walker.id}, this.value)"
+                                        autofocus
+                                    >
+                                </div>
+                            ` : `
+                                <div class="walker-name" onclick="state.editingName = ${walker.id}; state.tempName = '${walker.name}'; render();">
+                                    ${walker.name}
+                                </div>
+                            `}
+                            <div class="walker-count">${walker.count}</div>
+                            <div class="walker-buttons">
+                                <button class="btn btn-minus" onclick="removeWalk(${walker.id})" ${state.syncing ? 'disabled' : ''}>
+                                    − Remove
+                                </button>
+                                <button class="btn btn-plus" onclick="state.showTimeInput = ${walker.id}; render();" ${state.syncing ? 'disabled' : ''}>
+                                    + Add
+                                </button>
+                            </div>
+                            ${state.showTimeInput === walker.id ? `
+                                <div class="time-input-box">
+                                    <input 
+                                        type="datetime-local" 
+                                        value="${state.customTime}"
+                                        onchange="state.customTime = this.value"
+                                    >
+                                    <div class="time-input-buttons">
+                                        <button class="btn-small btn-confirm" onclick="handleCustomTimeSubmit(${walker.id})">
+                                            ${state.customTime ? 'Add with time' : 'Add now'}
+                                        </button>
+                                        <button class="btn-small btn-cancel" onclick="state.showTimeInput = null; state.customTime = ''; render();">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="walks-history">
+                    <h3>Recent Walks</h3>
+                    <div class="walks-list">
+                        ${state.walks.length === 0 ? `
+                            <div class="empty-state">No walks recorded yet</div>
+                        ` : `
+                            ${[...state.walks].reverse().map(walk => `
+                                <div class="walk-item">
+                                    <span class="walk-name">${walk.walkerName}</span>
+                                    <span class="walk-time">${formatTimestamp(walk.timestamp)}</span>
+                                </div>
+                            `).join('')}
+                        `}
+                    </div>
+                </div>
+
+                <div class="footer">
+                    Click on names to edit them. Data syncs automatically across all devices.
+                </div>
+            `;
+        }
+
+        // Auto-refresh every 30 seconds to get updates from others
+        setInterval(loadData, 30000);
+
+        // Initial load
+        if (CONFIG.binId === 'YOUR_BIN_ID_HERE') {
+            document.getElementById('app').innerHTML = `
+                <div class="header">
+                    <h2 style="color: #ef4444;">⚠️ Setup Required</h2>
+                    <p style="margin-top: 16px; line-height: 1.6;">
+                        Please follow the setup instructions to create your JSON Bin storage.
+                        <br><br>
+                        1. Go to <a href="https://jsonbin.io/" target="_blank" style="color: #4f46e5;">jsonbin.io</a><br>
+                        2. Click "Create Bin" (no account needed)<br>
+                        3. Paste this initial data and click "Create":<br>
+                        <code style="display: block; background: #f1f5f9; padding: 12px; margin: 12px 0; border-radius: 4px;">
+                            {"walkers": [{"id": 1, "name": "Stijn", "count": 0}, {"id": 2, "name": "Wout", "count": 0}, {"id": 3, "name": "Daan", "count": 0}], "walks": []}
+                        </code>
+                        4. Copy the Bin ID from the URL<br>
+                        5. Replace YOUR_BIN_ID_HERE in the code with your Bin ID
+                    </p>
+                </div>
+            `;
+        } else {
+            loadData();
+        }
+    </script>
+</body>
+</html>
